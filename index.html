@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prompt Forge — промты для всех ИИ</title>
+<meta name="description" content="Один текст задачи → готовые промты для Claude, ChatGPT, Codex, DeepSeek, Gemini, Grok, Perplexity и других моделей. Работает офлайн.">
+<meta name="theme-color" content="#0a0c11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prompt Forge">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">PF</div>
+      <div>
+        <h1>Prompt Forge</h1>
+        <p>Один текст задачи → готовые промты для Claude, ChatGPT, Codex, DeepSeek, Gemini, Grok, Perplexity и других</p>
+      </div>
+    </div>
+    <div class="settings">
+      <label class="ctl">Язык промта
+        <select id="opt-language">
+          <option value="auto">Как в задаче</option>
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label class="ctl">Детализация
+        <select id="opt-detail">
+          <option value="brief">Коротко</option>
+          <option value="standard" selected>Стандарт</option>
+          <option value="deep">Подробно</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="panel input-panel">
+      <div class="panel-head">
+        <h2>1. Текст задачи</h2>
+        <div class="head-actions">
+          <button id="btn-sample" class="ghost" type="button">Пример</button>
+          <button id="btn-clear" class="ghost" type="button">Очистить</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+      <textarea id="raw" spellcheck="false" placeholder="Опишите задачу своими словами. Можно как есть, с лишними словами: приложение разложит текст на блоки и соберёт промты.
+
+Например: «Проверить смету на лепные карнизы, найти завышения цен, итог — таблица, отклонения больше 10% подтвердить прайсом»."></textarea>
+
+      <div class="row">
+        <span class="hint">Ctrl+Enter — собрать промты</span>
+        <span id="raw-count" class="hint"></span>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <h3>Заготовки</h3>
+          <button id="btn-templates" class="ghost small" type="button">Библиотека постановок</button>
+        </div>
+        <div id="templates" class="chips"></div>
+      </div>
+
+      <div class="block">
+        <details open>
+          <summary>2. Разбор на блоки <span id="audit-summary" class="summary ok">ок</span></summary>
+          <div id="fields" class="fields"></div>
+        </details>
+      </div>
+
+      <div class="block">
+        <h3>3. Аудит постановки</h3>
+        <ul id="audit" class="audit"></ul>
+      </div>
+
+      <div class="block">
+        <div class="block-head">
+          <h3>4. Роль и навыки</h3>
+          <button id="btn-role-add" class="ghost small" type="button">Своя роль</button>
+        </div>
+        <div id="role-detected" class="role-detected">Роль определится из текста задачи</div>
+        <select id="role-select" class="role-select" aria-label="Роль"></select>
+        <div id="role-skills" class="chips role-skills"></div>
+        <div class="catalog-line">
+          <span id="catalog-meta" class="hint"></span>
+          <div class="head-actions">
+            <button id="btn-catalog-news" class="ghost small" type="button">Что нового</button>
+            <button id="btn-catalog-update" class="ghost small" type="button">Обновить</button>
+          </div>
+        </div>
+        <div id="role-add" class="role-add hidden">
+          <input id="role-add-title" placeholder="Название роли" spellcheck="false">
+          <input id="role-add-keywords" placeholder="Ключевые слова через запятую" spellcheck="false">
+          <button id="role-add-save" class="soft small" type="button">Сохранить</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3>История</h3>
+        <ul id="history" class="history"></ul>
+      </div>
+      </div>
+    </section>
+
+    <section class="panel output-panel">
+      <div class="panel-head">
+        <h2>4. Промты</h2>
+        <div class="head-actions">
+          <div class="models-wrap">
+            <button id="btn-models" class="soft small" type="button" aria-haspopup="true">ИИ: <span id="models-count">12</span> ▾</button>
+            <div id="models" class="models-pop hidden"></div>
+          </div>
+          <button id="btn-all" class="ghost" type="button">Копировать все</button>
+          <button id="btn-md" class="ghost" type="button">Скачать .md</button>
+          <button id="btn-generate" class="primary" type="button">Собрать</button>
+        </div>
+      </div>
+
+      <div id="tabs" class="tabs" role="tablist"></div>
+
+      <div class="prompt-toolbar">
+        <span id="prompt-meta"></span>
+        <div class="head-actions">
+          <button id="btn-api" class="ghost small" type="button">Отправить в ИИ</button>
+          <button id="btn-copy" type="button" disabled>Копировать</button>
+        </div>
+      </div>
+
+      <pre id="output" class="output placeholder">Здесь появятся готовые промты.
+
+Опишите задачу слева — приложение разложит её на блоки и соберёт вариант под каждую модель.</pre>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="ios-hint" class="ios-hint hidden">
+    <span>Установить на iPhone: кнопка «Поделиться» → «На экран „Домой“»</span>
+    <button id="ios-hint-close" class="ghost small" type="button">Понятно</button>
+  </div>
+
+  <div id="modal-tpl" class="modal hidden" role="dialog" aria-modal="true" aria-label="Библиотека постановок">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Библиотека постановок</h3>
+        <button class="ghost" type="button" data-close="modal-tpl">Закрыть</button>
+      </div>
+      <div id="tpl-groups" class="tpl-groups"></div>
+    </div>
+  </div>
+
+  <div id="modal-news" class="modal hidden" role="dialog" aria-modal="true" aria-label="Что нового в каталоге">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Что нового в каталоге ролей</h3>
+        <button class="ghost" type="button" data-close="modal-news">Закрыть</button>
+      </div>
+      <div id="news-list" class="news-list"></div>
+    </div>
+  </div>
+
+  <div id="modal-api" class="modal hidden" role="dialog" aria-modal="true" aria-label="Отправка промта в модель">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Отправить промт в модель</h3>
+        <button class="ghost" type="button" data-close="modal-api">Закрыть</button>
+      </div>
+
+      <div class="api-grid">
+        <label class="ctl wide">Сервис
+          <select id="api-provider"></select>
+        </label>
+        <label class="ctl">Модель
+          <input id="api-model" spellcheck="false">
+        </label>
+        <label class="ctl">API-ключ
+          <input id="api-key" type="password" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="ctl wide hidden" id="api-base-row">Адрес API
+          <input id="api-base" spellcheck="false">
+        </label>
+        <label class="ctl">Температура
+          <input id="api-temp" type="number" min="0" max="2" step="0.1" value="0.3">
+        </label>
+        <label class="api-remember"><input id="api-remember" type="checkbox"> запомнить ключ в этом браузере</label>
+      </div>
+
+      <div class="api-actions">
+        <button id="api-send" class="primary" type="button">Отправить</button>
+        <span id="api-status" class="hint"></span>
+      </div>
+
+      <pre id="api-response" class="api-response placeholder">Здесь появится ответ модели. Промт берётся из активной вкладки.</pre>
+      <p class="api-note">Ключ уходит напрямую в сервис модели из этого браузера. Сервера у Prompt Forge нет — ключ никуда не пересылается.</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/models.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/roles.js"></script>
+<script src="js/generator.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
